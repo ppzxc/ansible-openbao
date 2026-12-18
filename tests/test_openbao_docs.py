@@ -91,7 +91,11 @@ def test_index_covers_every_document_kind_of_the_skeleton():
         "secrets/services/gws/directory_read",
         "secrets/automation/ssh", "inventory/operators/alice", "inventory/config/common",
         "inventory/config/host_audit", "inventory/config/openobserve_config",
-        "inventory/config/log_review",
+        "inventory/config/log_review", "inventory/config/log_review_assets",
+        "inventory/config/log_review_mail", "inventory/config/webapp_targets",
+        "secrets/webapp/session",
+        "secrets/services/rustfs/vulnerability",
+        "secrets/services/rustfs/vulnerability_fortigate_config",
     ]
     for p in paths:
         assert ov.resolve_schema(p, SCHEMA_DIR) is not None, p

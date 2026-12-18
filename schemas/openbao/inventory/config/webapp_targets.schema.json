@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inventory/config/webapp_targets",
+  "type": "object",
+  "properties": {
+    "targets": {
+      "type": "array",
+      "description": "웹 애플리케이션 점검 대상 목록. 항목 모양은 로컬 변수 vulnerability_webapp_targets와 같다(docs/spec/webapp.md)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string",
+            "minLength": 1
+          },
+          "seeds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "openapi": {
+            "type": "string"
+          },
+          "exclude": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "features": {
+            "type": "object",
+            "patternProperties": {
+              ".+": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          },
+          "level": {
+            "type": "string"
+          },
+          "allow": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rate_limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "crawl": {
+            "type": "object",
+            "properties": {
+              "depth": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "max_endpoints": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "auth": {
+            "type": "object",
+            "properties": {
+              "login": {},
+              "accounts": {
+                "type": "object",
+                "properties": {
+                  "a": {
+                    "type": "string"
+                  },
+                  "b": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "static": {
+                "type": "string"
+              },
+              "protected": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "served_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "oob": {
+            "type": "string"
+          },
+          "probes": {
+            "type": "object",
+            "patternProperties": {
+              ".+": {}
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "origin"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "targets"
+  ],
+  "additionalProperties": false
+}

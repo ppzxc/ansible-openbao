@@ -144,39 +144,20 @@ schema_copies:
     path: tests/fixtures/openbao/schemas
     mode: fixture-subset
     status: needs-sync
-    note: "취약점 점검 테스트 fixture. 자체 확장 스키마 두 개는 기준 원본에 아직 없다."
-    local_only_patterns:
-      - "inventory/config/webapp_targets"
-      - "secrets/webapp/+"
-    local_only_files:
-      - "inventory/config/webapp_targets.schema.json"
-      - "secrets/webapp_account.schema.json"
+    note: "취약점 점검 테스트 fixture. 확장 스키마 두 개는 기준 원본으로 편입했다."
 
 # 각 저장소가 실제로 쓰는 AppRole. 기준 roles.yml에 아직 없는 것은 pending으로 적고 후속 이슈에서 결정한다.
 approle_consumers:
   ppzxc/ansible-provisioning:
-    declared_families: [host_agents, backup_maintenance]
-    notes: "복구용 기록 config/openbao/roles.yml에 host_agents_v2와 host-agents-roster 정책이 따로 있다."
+    declared_families: [host_agents, host_agents_v2, backup_maintenance]
   ppzxc/ansible-config-backup:
     declared_families: [network_backup]
   ppzxc/infra-automation:
     declared_families: [provision, openobserve_config, host_audit]
     notes: "아직 옮기지 않은 역할(funa_env·openobserve_config·host_audit)과 전환 병행 기간 사용처."
   ppzxc/ansible-vulnerability:
-    declared_families: []
+    declared_families: [vulnerability]
   ppzxc/ansible-baseline:
-    declared_families: []
+    declared_families: [baseline]
   ppzxc/ansible-log-review:
-    declared_families: [host_audit]
-    notes: "병행 기간에는 host_audit 계열을 쓰고 전용 AppRole은 후속 결정."
-
-pending_approles:
-  - name: vulnerability
-    repository: ppzxc/ansible-vulnerability
-    note: "전용 AppRole·정책을 기준 선언(openbao/roles.yml·policies/)에 추가할지 결정한다."
-  - name: baseline
-    repository: ppzxc/ansible-baseline
-    note: "전용 AppRole·정책과 inventory/metadata/assets list 권한을 기준 선언에 추가할지 결정한다."
-  - name: host_agents_v2
-    repository: ppzxc/ansible-provisioning
-    note: "복구용 기록과 host-agents-roster 정책을 기준 선언으로 흡수할지 결정한다."
+    declared_families: [log_review]

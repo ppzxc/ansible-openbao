@@ -9,7 +9,8 @@ import yaml
 DEFAULT_CODE_DIR = Path(__file__).resolve().parent.parent / "openbao"
 DEFAULT_SECRET_ID_TTL = 15552000   # 180일
 DEFAULT_TOKEN_TTL = 1800
-CIDR_SOURCES = ("runner", "agent_session")
+CIDR_SOURCES = ("runner", "agent_session", "none")
+BUILTIN_POLICIES = frozenset({"default", "root"})
 
 
 def load_code(code_dir=DEFAULT_CODE_DIR):
@@ -40,7 +41,8 @@ def load_code(code_dir=DEFAULT_CODE_DIR):
     if not (policies and roles and mounts and auth_mounts):
         raise OSError("정책·role·마운트·인증 이름을 읽지 못했다(구조가 바뀌었다)")
     for name, role in roles.items():
-        missing = [p for p in role["token_policies"] + out["operator_policies"] if p not in policies]
+        missing = [p for p in role["token_policies"] + out["operator_policies"]
+                   if p not in policies and p not in BUILTIN_POLICIES]
         if missing:
             raise OSError("role %s가 없는 정책을 가리킨다: %s" % (name, ", ".join(missing)))
         if role["cidrs"] not in CIDR_SOURCES:

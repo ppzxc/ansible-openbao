@@ -81,8 +81,10 @@ def desired_roles(code, cidrs):
     out = {}
     for name, role in code["roles"].items():
         body = {k: v for k, v in role.items() if k != "cidrs"}
-        body["secret_id_bound_cidrs"] = list(cidrs[role["cidrs"]])
-        body["token_bound_cidrs"] = list(cidrs[role["cidrs"]])
+        source = role["cidrs"]
+        bound = [] if source == "none" else list(cidrs[source])
+        body["secret_id_bound_cidrs"] = list(bound)
+        body["token_bound_cidrs"] = list(bound)
         out[name] = body
     return out
 

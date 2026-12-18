@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inventory/config/log_review_assets",
+  "description": "Log Review 대상 자산 목록. Log Review가 읽을 수 있는 Asset 이름만 둔다.",
+  "type": "object",
+  "properties": {
+    "assets": {
+      "type": "array",
+      "description": "Log Review 대상 Asset 이름 목록",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": ["assets"],
+  "additionalProperties": false
+}

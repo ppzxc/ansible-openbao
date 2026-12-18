@@ -23,8 +23,9 @@ CODE = ROOT / "openbao"
 SEMAPHORE_TOKEN = "fake-semaphore-inventory-token"
 OPENBAO_TOKEN = "fake-periodic-check-token"
 SECRET_LIKE = "S3cr3t-FAKE-value-9f2c"  # 위반 문서에 심어 출력·알림에 나오는지 본다
-ROLES = ["applier", "provision", "host_agents", "backup_maintenance", "openobserve_config", "host_audit",
-         "network_backup", "ledger", "periodic_check", "agent_session"]
+ROLES = ["applier", "provision", "host_agents", "host_agents_v2", "backup_maintenance", "openobserve_config",
+         "host_audit", "network_backup", "ledger", "baseline", "log_review", "vulnerability",
+         "periodic_check", "agent_session"]
 HOSTS = ["ns0001", "ns0002", "ns0003", "ns0004"]
 
 

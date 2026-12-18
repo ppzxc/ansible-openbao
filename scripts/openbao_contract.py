@@ -84,6 +84,8 @@ def _doc_path(policy_path: str) -> tuple[list[str], str]:
 def readable_patterns(code: dict, patterns: dict[str, str], family: str) -> set[str]:
     result: set[str] = set()
     for name in code["roles"][family]["token_policies"]:
+        if name not in code["policies"]:
+            continue  # default·root 같은 내장 정책은 선언 파일이 없다
         for path, caps in parse_policy(code["policies"][name]):
             if "read" not in caps or path.split("/")[0] not in ("inventory", "secrets"):
                 continue

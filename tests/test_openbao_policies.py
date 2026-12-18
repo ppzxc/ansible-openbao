@@ -21,14 +21,20 @@ CAPS = {"create", "read", "update", "delete", "list", "sudo", "deny", "patch"}
 # KV 밖(sys/·auth/) 경로를 가질 수 있는 정책.
 NON_KV_POLICIES = {"applier", "periodic-check"}
 # list 권한을 가질 수 있는 정책(기계는 periodic_check, 에이전트 세션은 metadata 한정).
-LIST_POLICIES = {"periodic-check", "operator", "agent-session"}
-# list 예외: ledger-connect가 이 경로 한 개에 한해 list만 갖는다(Asset 스냅샷이 호스트 이름 목록을 나열, 값은 안 열린다).
+LIST_POLICIES = {"periodic-check", "operator", "agent-session", "log_review"}
+BUILTIN_POLICIES = {"default", "root"}
+# list 예외: ledger-connect·baseline-assets-list·host-agents-roster·vulnerability가 Asset 이름 목록 한 경로에만 list를 갖는다.
 # LIST 요청의 ACL 경로는 끝에 /가 붙으므로 정책 경로도 /로 끝난다(periodic-check의 secret-id/와 같은 이유).
-LIST_EXCEPTIONS = {("ledger-connect", "inventory/metadata/assets/")}
-SERVER_FAMILIES = {"provision", "host_agents", "host_audit", "ledger"}
+LIST_EXCEPTIONS = {
+    ("ledger-connect", "inventory/metadata/assets/"),
+    ("baseline-assets-list", "inventory/metadata/assets/"),
+    ("host-agents-roster", "inventory/metadata/assets/"),
+    ("vulnerability", "inventory/metadata/assets"),
+}
+SERVER_FAMILIES = {"provision", "host_agents", "host_agents_v2", "host_audit", "ledger", "baseline", "vulnerability"}
 ALL_FAMILIES = {
-    "provision", "host_agents", "backup_maintenance", "openobserve_config", "host_audit", "network_backup",
-    "ledger", "periodic_check", "agent_session",
+    "provision", "host_agents", "host_agents_v2", "backup_maintenance", "openobserve_config", "host_audit", "network_backup",
+    "ledger", "baseline", "log_review", "vulnerability", "periodic_check", "agent_session",
 }
 
 
@@ -111,6 +117,8 @@ def readable_patterns(policy_names):
     """정책 묶음이 data/ read로 덮는 index 패턴 집합."""
     result = set()
     for name in policy_names:
+        if name not in POLICY_NAMES:
+            continue
         for path, caps in policy(name):
             if "read" not in caps or path.split("/")[0] not in KV_MOUNTS:
                 continue
@@ -188,7 +196,7 @@ def test_ledger_secrets_reads_only_gws_key_and_bot_token_not_login_or_personal_t
         "secrets/services/gws/directory_read", "secrets/services/forgejo/idc_access_bot"}
     fam, _ = _role_policies()
     # periodic_check는 스키마 대조용 전체 읽기라 제외한다(periodic-check.hcl 주석).
-    readable_by_any = readable_patterns([n for f, names in fam.items() if f != "periodic_check" for n in names])
+    readable_by_any = readable_patterns([n for f, names in fam.items() if f not in ("periodic_check", "log_review") for n in names])
     forgejo = {p for p in readable_by_any if p.startswith("secrets/services/forgejo/")}
     assert forgejo == {"secrets/services/forgejo/idc_access_bot"}
     assert "connect" not in fam["ledger"]
@@ -242,7 +250,7 @@ def test_ledger_connect_list_exception_is_exactly_one_path_and_ledger_lists_noth
     assert {p for p, c in entries.items() if "list" in c} == {"inventory/metadata/assets/"}
     fam, _ = _role_policies()
     listing = {(n, p) for n in fam["ledger"] for p, c in policy(n) if "list" in c}
-    assert listing == LIST_EXCEPTIONS
+    assert listing == {("ledger-connect", "inventory/metadata/assets/")}
 
 
 # ---- 계열 x 경로 매트릭스(#506 §3) ------------------------------------------------------------------------------------
@@ -277,6 +285,13 @@ EXPECTED_READS = {
     # 원장 계열(Spec #630): 알림, GWS 키·봇 토큰. 쓰기 권한 없음. 서버 접속은 ledger-connect(로그인 Credential 포함, operators 제외).
     "ledger": COMMON | ASSETS | SSH | CRED | {"secrets/services/alert/notify"}
     | {"secrets/services/gws/directory_read", "secrets/services/forgejo/idc_access_bot"},
+    "baseline": PROVISION - FUNA,
+    "host_agents_v2": HOST_AGENTS,
+    # log_review는 live 정책을 그대로 편입했다(광범위 wildcard). 최소 권한으로 좁히는 후속 작업이 필요하다.
+    "log_review": set(index_patterns()),
+    "vulnerability": ASSETS | CRED | SSH | {"inventory/config/host_audit", "secrets/services/alert/notify",
+                                              "inventory/config/webapp_targets",
+                                              "secrets/services/rustfs/vulnerability_fortigate_config"},
 }
 
 
@@ -296,7 +311,7 @@ def test_family_policies_exist_as_files():
     fam, _ = _role_policies()
     for family, names in fam.items():
         for n in names:
-            assert n in POLICY_NAMES, f"{family}: {n}"
+            assert n in POLICY_NAMES or n in BUILTIN_POLICIES, f"{family}: {n}"
 
 
 def test_every_policy_file_is_used_by_a_role_or_is_applier_or_operator():
@@ -315,8 +330,8 @@ def test_host_audit_is_union_of_provision_host_agents_and_its_own_paths():
 def test_automation_identity_only_for_server_families():
     fam, _ = _role_policies()
     for family, names in fam.items():
-        if family == "periodic_check":
-            continue  # 정기 점검은 #506 §6의 "전체 읽기"라 스키마 대조용으로 예외다(periodic-check.hcl 주석).
+        if family in ("periodic_check", "log_review"):
+            continue  # 정기 점검은 #506 §6의 "전체 읽기", log_review는 편입한 live wildcard 정책(후속 축소).
         has = bool(readable_patterns(names) & SSH)
         assert has == (family in SERVER_FAMILIES), family
     # 모든 계열이 자기 경로로 일반 정책을 가지므로 network_backup에 connect가 섞이지 않았는지 별도로 본다.
@@ -376,11 +391,15 @@ def test_semaphore_approles_have_ttls_and_cidr_binding_from_environment():
     data = _roles_yml()
     for name, spec in data["families"].items():
         assert spec["token_max_ttl"] >= 3600, name
-        assert spec.get("token_ttl", 1800) == 1800, name
-        if name != "agent_session":
+        if name != "log_review":
+            assert spec.get("token_ttl", 1800) == 1800, name
+        if name not in ("agent_session", "log_review"):
             assert spec.get("secret_id_ttl", 15552000) == 15552000, name   # 180일
             assert spec.get("cidrs", "runner") == "runner", name
     assert data["families"]["agent_session"]["cidrs"] == "agent_session"
+    # live log_review는 만료 없음·CIDR 미바인딩이다. 현재 운영과 맞추기 위해 편입했고 최소 권한 후속 작업 대상이다.
+    assert data["families"]["log_review"]["secret_id_ttl"] == 0
+    assert data["families"]["log_review"]["cidrs"] == "none"
     # CIDR 값은 코드에 직접 박히지 않는다(환경변수로 받는다).
     assert not re.search(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(/\d+)?\b", ROLES_YML.read_text(encoding="utf-8"))
 

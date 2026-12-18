@@ -21,6 +21,15 @@
       "type": "string",
       "minLength": 1,
       "description": "발신자 표시 이름"
+    },
+    "vulnerability_excluded": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "점검 제외 자산 이름 목록(없으면 빈 목록). 인벤토리 플러그인 ppzxc.vulnerability.openbao가 읽는다"
     }
   },
   "additionalProperties": false

@@ -22,7 +22,7 @@ def test_manifest_covers_every_role_declared_by_current_consumers():
         "funa_env", "openobserve_config", "host_audit", "monitoring", "backup", "cisco_backup", "fortigate_backup",
     }
     assert set(MANIFEST["approle_consumers"]["ppzxc/ansible-provisioning"]["declared_families"]) == {
-        "host_agents", "backup_maintenance",
+        "host_agents", "host_agents_v2", "backup_maintenance",
     }
 
 
@@ -86,8 +86,8 @@ def test_verify_schema_copy_reports_unknown_pattern_unless_declared_local_only(t
     manifest = dict(MANIFEST)
     manifest["schema_copies"] = dict(MANIFEST["schema_copies"])
     spec = dict(manifest["schema_copies"]["ppzxc/ansible-vulnerability"])
-    spec["local_only_patterns"] = [*spec["local_only_patterns"], "inventory/config/local_extra"]
-    spec["local_only_files"] = []
+    spec["local_only_patterns"] = [*spec.get("local_only_patterns", []), "inventory/config/local_extra"]
+    spec["local_only_files"] = list(spec.get("local_only_files", []))
     manifest["schema_copies"]["ppzxc/ansible-vulnerability"] = spec
     assert oc.verify_schema_copy(manifest, "ppzxc/ansible-vulnerability", target, ROOT) == []
 

@@ -95,3 +95,23 @@ families:
     token_max_ttl: 3600
     secret_id_ttl: 86400      # 24시간
     cidrs: agent_session
+  # 분리 저장소에서 쓰는 AppRole을 기준 원본으로 편입한 계열이다(정책 본문은 live OpenBao 기준).
+  baseline:
+    policies: [inventory-base, connect, baseline-assets-list]
+    token_max_ttl: 7200
+    secret_id_num_uses: 0
+  host_agents_v2:
+    policies: [inventory-base, connect, asset-agents, openobserve-ingest, alert-notify, host-agents-roster]
+    token_max_ttl: 7200
+    secret_id_num_uses: 0
+  log_review:
+    policies: [log_review, default]
+    token_ttl: 3600
+    token_max_ttl: 14400
+    secret_id_ttl: 0
+    secret_id_num_uses: 0
+    cidrs: none
+  vulnerability:
+    policies: [vulnerability]
+    token_max_ttl: 7200
+    secret_id_num_uses: 0
