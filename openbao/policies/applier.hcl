@@ -3,7 +3,7 @@
 # 단 정책을 쓸 수 있어서 사실상 관리자 권한이다: 자기 정책을 고쳐 deny를 지울 수 있고, AppRole의 bind_secret_id·CIDR을 바꾸거나
 # role-id를 읽을 수 있으며(이 도구가 role 설정을 읽고 쓰므로 막을 수 없다), userpass 사용자의 비밀번호를 설정할 수 있다.
 # 그래서 아래 secret-id deny는 보안 경계가 아니라 실수 방지용 가드레일일 뿐이다. 이 토큰의 노출은 수명·출발지(CIDR) 제한과
-# 적용 내용을 사람이 승인하는 절차로만 줄인다(docs/openbao_apply.md, 사용자 결정 항목).
+# 적용 내용을 사람이 승인하는 절차로만 줄인다(사용자 결정 항목).
 
 path "sys/policies/acl" {
   capabilities = ["list"]

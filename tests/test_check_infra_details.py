@@ -13,15 +13,15 @@ def test_fake_values_pass():
 
 
 def test_real_management_id_fails():
-    findings = cid.scan_text("inventory/assets/ns0266", "x")
-    assert any("management id: ns0266" in f for f in findings)
+    findings = cid.scan_text("inventory/assets/ns0266", "x")  # infra-check: allow
+    assert any("management id: ns0266" in f for f in findings)  # infra-check: allow
 
 
 def test_real_ip_and_internal_host_fail():
-    findings = cid.scan_text("10.1.2.3 host.local host-a@private-mail.net", "x")
-    assert any("IPv4: 10.1.2.3" in f for f in findings)
-    assert any("internal host: host.local" in f for f in findings)
-    assert any("mail: host-a@private-mail.net" in f for f in findings)
+    findings = cid.scan_text("10.1.2.3 host.local host-a@private-mail.net", "x")  # infra-check: allow
+    assert any("IPv4: 10.1.2.3" in f for f in findings)  # infra-check: allow
+    assert any("internal host: host.local" in f for f in findings)  # infra-check: allow
+    assert any("mail: host-a@private-mail.net" in f for f in findings)  # infra-check: allow
 
 
 def test_allow_marker_skips_line():

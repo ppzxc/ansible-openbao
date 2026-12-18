@@ -1,6 +1,6 @@
 # OpenBao 정책·AppRole·마운트 선언 원본 (Spec #511, #505 변경). scripts/openbao_apply.py가 이 파일과 policies/*.hcl을 서버에 맞춘다.
 # 정책 본문의 원본은 policies/*.hcl이다(정책 이름 = 파일명에서 .hcl 뺀 것). 여기서는 AppRole이 어떤 정책을 묶는지와 수명을 정한다.
-# 출발지 CIDR·운영자 비밀번호 해시는 저장소에 두지 않고 환경변수로 받는다(docs/openbao_apply.md).
+# 출발지 CIDR·운영자 비밀번호 해시는 저장소에 두지 않고 환경변수로 받는다.
 namespace: infra
 
 # infra 안의 KV v2 마운트 두 개. apply는 없을 때만 만들고 지우거나 tune하지 않는다(마운트를 지우면 안의 데이터가 모두 사라진다).
