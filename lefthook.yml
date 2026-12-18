@@ -1,0 +1,21 @@
+# ==============================================================================
+# lefthook — 커밋 전 빠른 검사 (설치: `lefthook install`)
+# ==============================================================================
+# 시크릿 → 인프라 상세 → ruff → mypy → 계약 검사 → pytest. 우회(--no-verify) 금지.
+# ==============================================================================
+pre-commit:
+  parallel: false
+  commands:
+    secrets:
+      run: bash scripts/secret-scan.sh
+    infra-details:
+      run: python3 scripts/check_infra_details.py
+    ruff:
+      glob: "*.py"
+      run: ruff check {staged_files}
+    mypy:
+      run: mypy
+    contract:
+      run: python3 scripts/openbao_contract.py check
+    pytest:
+      run: pytest -q

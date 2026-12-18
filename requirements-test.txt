@@ -1,0 +1,9 @@
+# 테스트·검증 의존성. 공개 저장소이므로 런타임 비밀 값은 두지 않는다.
+pytest==9.0.2
+pytest-xdist==3.8.0
+pytest-timeout>=2.4,<3
+PyYAML==6.0.3
+jsonschema==4.26.0
+ruff>=0.14,<1
+mypy>=1.18,<3
+types-PyYAML

@@ -1,0 +1,31 @@
+[project]
+name = "ansible-openbao"
+version = "0.1.0"
+description = "OpenBao 저장소 거버넌스·검증·정기 점검 도구"
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "slow: 실제 외부 서비스가 필요한 테스트(기본 테스트는 가짜 서버로 돈다)",
+]
+addopts = "-p no:cacheprovider --strict-markers"
+
+[tool.ruff]
+line-length = 140
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]
+ignore = ["E501", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["scripts"]
+ignore_missing_imports = true
+explicit_package_bases = true
+warn_unused_ignores = false
