@@ -1,4 +1,4 @@
-"""`openbao_docs put` — 검증 후 쓰기 (#516, Spec #511 / Ticket-5).
+"""`openbao_docs put` 검증 후 쓰기 (#516, Spec #511 / Ticket-5).
 
 공용 가짜 OpenBao(tests/openbao_fake.py)와 `openbao_docs.main`을 프로세스 안에서 돌려 외부 동작만 본다.
 프롬프트(getpass)와 확인(input)은 표준 입력 계층을 바꿔 끼운다. 가짜 값만 쓴다.

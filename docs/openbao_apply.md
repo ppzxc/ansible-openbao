@@ -64,8 +64,8 @@ htpasswd -niBC 10 x | cut -d: -f2 | sed 's/^\$2y/$2a/'
 
 `secret_id_num_uses`가 1이라 AppRole 변수로 `plan`과 `apply`를 따로 돌리면 두 번째 로그인이 실패한다. 둘 중 하나를 쓴다.
 
-1. **토큰 한 번 받기(권장)**: `secret_id`를 발급해 `applier`로 한 번 로그인하고 받은 30분 토큰을 `VAULT_TOKEN`에 넣어 `plan`, 사람의 확인, `apply`, 다시 `plan`을 **30분 안에** 끝낸다. 넘기면 `secret_id` 발급부터 다시 한다. 토큰은 갱신하지 않는다.
-2. **한 번에 apply**: `VAULT_ROLE_ID`·`VAULT_SECRET_ID`로 `apply`만 돈다. `apply`도 바뀐 항목을 출력하므로 확인은 그 출력과 Git diff로 한다.
+1. **토큰 한 번 받기(권장).** `secret_id`를 발급해 `applier`로 한 번 로그인하고 받은 30분 토큰을 `VAULT_TOKEN`에 넣어 `plan`, 사람의 확인, `apply`, 다시 `plan`을 **30분 안에** 끝낸다. 넘기면 `secret_id` 발급부터 다시 한다. 토큰은 갱신하지 않는다.
+2. **한 번에 apply.** `VAULT_ROLE_ID`·`VAULT_SECRET_ID`로 `apply`만 돈다. `apply`도 바뀐 항목을 출력하므로 확인은 그 출력과 Git diff로 한다.
 
 첫 bootstrap(`infra` 네임스페이스 생성은 이미 돼 있다고 본다)은 루트 `admin` 토큰으로 `VAULT_TOKEN`을 주고 `apply`를 한 번 돈다. `applier` 정책과 AppRole, 마운트, 나머지가 한 번에 만들어진다. 이후는 `applier`로 한다. 그 뒤 `plan`이 차이 없음(종료 코드 0)이어야 한다.
 

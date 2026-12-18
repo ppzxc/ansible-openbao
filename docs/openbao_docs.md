@@ -6,7 +6,7 @@
 
 ---
 
-## 1. `validate` — 로컬 검증
+## 1. `validate` 로컬 검증
 
 ```
 python3 scripts/openbao_docs.py validate <루트 디렉터리>
@@ -14,7 +14,7 @@ python3 scripts/openbao_docs.py validate <루트 디렉터리>
 
 루트 아래 `<마운트>/<경로>.yml`이 문서 하나다. OpenBao에 접속하지 않는다. 스키마 검증 뒤 문서 사이 참조(`via` 존재·순환, `credential`·`become.credential`, `access`의 Credential 이름)를 검사한다. `secrets/` 문서는 비밀 자리에 null을 적는다. 종료 코드는 0 통과, 1 위반, 2 사용법 오류다.
 
-## 2. `put` — 검증 후 쓰기
+## 2. `put` 검증 후 쓰기
 
 ```
 export VAULT_ADDR=...            # VAULT_NAMESPACE는 기본 infra
@@ -49,9 +49,9 @@ python3 scripts/openbao_docs.py put <문서 경로> <입력 YAML> [--merge]
 
 참조 검사 때문에 순서가 강제된다. **Credential 먼저, Endpoint 다음**이다.
 
-1. `secrets/assets/<ns>/credentials/<이름>` — Credential을 등록한다(`put`, 비밀은 프롬프트).
-2. `inventory/assets/<ns>` — Asset 문서를 등록한다. `access`에 적은 Credential 이름이 있어야 통과한다.
-3. `inventory/assets/<ns>/endpoints` — Endpoint를 등록한다. `credential`·`become.credential`이 있어야 하고, `via`가 가리키는 Endpoint가 있어야 하며 순환이 없어야 한다.
+1. `secrets/assets/<ns>/credentials/<이름>` 문서에 Credential을 등록한다(`put`, 비밀은 프롬프트).
+2. `inventory/assets/<ns>` 문서에 Asset을 등록한다. `access`에 적은 Credential 이름이 있어야 통과한다.
+3. `inventory/assets/<ns>/endpoints` 문서에 Endpoint를 등록한다. `credential`·`become.credential`이 있어야 하고, `via`가 가리키는 Endpoint가 있어야 하며 순환이 없어야 한다.
 4. 필요하면 `secrets/assets/<ns>/agents`(에이전트 비밀)를 등록한다.
 5. Semaphore 인벤토리 그룹에 호스트를 넣는다(그룹 소속의 원본은 Semaphore 인벤토리다).
 6. 편입 체크리스트의 나머지(방화벽, whitelist, 키 발급)를 이어서 한다.

@@ -20,7 +20,7 @@ if [ -n "${GL}" ]; then
     exec "${GL}" protect --staged --redact --no-banner -c .gitleaks.toml
 fi
 
-echo "[i] gitleaks 없음 — 정규식 대체 검사"
+echo "[i] gitleaks 없음. 정규식 대체 검사"
 PATTERNS=(
     "-----BEGIN (RSA|EC|DSA|OPENSSH|PGP) PRIVATE KEY-----"
     "AKIA[0-9A-Z]{16}"

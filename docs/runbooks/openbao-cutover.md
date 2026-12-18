@@ -9,8 +9,8 @@
 ## 1. 전제와 병합 단위
 
 - `infra` 네임스페이스는 이미 있고 비어 있다. 새로 만들 것은 그 안의 마운트·정책·AppRole·userpass다.
-- **준비 PR 여러 개**: 병합해도 운영에 영향이 없다(스키마·`index.yml`·등록 도구, 정책·AppRole 선언 코드와 `openbao_apply.py`, 이전 스크립트, 러너 `jsonschema`, Periodic Check 템플릿 코드, 이 문서들).
-- **전환 PR 하나**: 모든 소비자의 경로·키 변경, 접두사 변수 폐지, `VAULT_TOKEN` 대체 경로 제거, 테스트·fixture 교체. 동결 창 안에서 병합한다.
+- **준비 PR 여러 개.** 병합해도 운영에 영향이 없다(스키마·`index.yml`·등록 도구, 정책·AppRole 선언 코드와 `openbao_apply.py`, 이전 스크립트, 러너 `jsonschema`, Periodic Check 템플릿 코드, 이 문서들).
+- **전환 PR 하나.** 모든 소비자의 경로·키 변경, 접두사 변수 폐지, `VAULT_TOKEN` 대체 경로 제거, 테스트·fixture 교체. 동결 창 안에서 병합한다.
 - 알림 text/plain 전환은 전환 PR보다 먼저 병합돼 있어야 한다.
 - 옮기지 않는 것: 어떤 호스트도 가리키지 않는 계정 문서(목록은 비공개 노트), 소프트 삭제된 `switches/` 문서, 읽는 곳이 없는 키. 옛 네임스페이스를 지우기 전까지는 원본이 남아 있고, 필요하면 `operator`로 다시 등록한다.
 
@@ -54,26 +54,26 @@
 | `network_backup` | Cisco·FortiGate 백업 실제 실행 |
 | `periodic_check` | 1회 통과(스키마·참조·인벤토리 대조) |
 
-- **거부 시험**: AppRole마다 자기 범위 밖 경로 하나를 읽어 403을 확인한다. 새 정책이 열어야 할 것은 열고 막아야 할 것은 막는지 보는 시험이다. 어떤 경로를 쓰는지는 비공개 노트에 둔다.
-- **거부 시험 추가**: `agent_session`은 `inventory/config/host_audit`를 읽으려 하면 403이어야 한다.
+- **거부 시험.** AppRole마다 자기 범위 밖 경로 하나를 읽어 403을 확인한다. 새 정책이 열어야 할 것은 열고 막아야 할 것은 막는지 보는 시험이다. 어떤 경로를 쓰는지는 비공개 노트에 둔다.
+- **거부 시험 추가.** `agent_session`은 `inventory/config/host_audit`를 읽으려 하면 403이어야 한다.
 - 값은 출력하지 않는다. 결과는 통과·실패만 기록한다.
 
 ### 전환 전 추가 확인 (실서버 필요)
 
 로컬에서는 확인하지 못해 사람이 확인한다(#522).
 
-- **Endpoint 문서가 없는 Asset 0개**: 도달성 알림(MON-227)은 Endpoint 문서가 없는 호스트를 경고만 하고 건너뛴다. 전환 적재 뒤 Periodic Check로 없는 호스트가 0개인지 본다.
-- **알림 URL만으로 수신되는지**: 완료(인증 값은 `secrets/services/alert/notify`의 `token`·`auth_header`로 지원, #503 보완). 옛 코드의 `X-NANOIT-ACCESS` 헤더 인증이 새 구조에서 빠져 URL만으로는 401이었다. 알림 플랫폼이 인증을 요구하면 같은 문서에 `token`(과 필요하면 `auth_header`, 기본 `X-NANOIT-ACCESS`)을 넣고, host_audit의 KISA 악화 알림과 FortiGate 변경 알림을 한 번 보내 수신되는지 확인한다.
-- **Python 인터프리터**: 적재 뒤 Asset의 `access.python_interpreter` 값 목록(호스트·값)을 뽑아 옛 값과 대조한다. 새 규칙(절대 경로, venv·semaphore·`/tmp/` 제외)에 걸려 옮겨지지 않은 값이 없는지 본다. `/usr/bin/python3`이 없는 호스트(CentOS 6·7 일부 등)는 이 값을 채운다.
-- **ansible-core 버전**: 운영 Semaphore의 ansible-core 버전을 기록한다. 2.21.4가 아니면 `no_log` 태스크가 실패 사유를 가릴 수 있다(읽기 지점의 Display 출력이 안전망이다).
-- **`token_max_ttl`**: 계열별 값(7200/3600)은 추정이다. 가장 긴 실행(Host Agents Deploy 전체, Repo Maintenance)이 이 안에 끝나는지 본다.
-- **적용 뒤 plan**: `scripts/openbao_apply.py plan`을 다시 돌려 변경이 없는지(종료 코드 0) 확인한다.
-- **`OPENBAO_AGENT_SESSION_CIDRS`**: 새 필수 입력이다. 적용하는 작업 환경에 값이 있는지 확인한다.
+- **Endpoint 문서가 없는 Asset 0개.** 도달성 알림(MON-227)은 Endpoint 문서가 없는 호스트를 경고만 하고 건너뛴다. 전환 적재 뒤 Periodic Check로 없는 호스트가 0개인지 본다.
+- **알림 URL만으로 수신되는지.** 완료(인증 값은 `secrets/services/alert/notify`의 `token`·`auth_header`로 지원, #503 보완). 옛 코드의 `X-NANOIT-ACCESS` 헤더 인증이 새 구조에서 빠져 URL만으로는 401이었다. 알림 플랫폼이 인증을 요구하면 같은 문서에 `token`(과 필요하면 `auth_header`, 기본 `X-NANOIT-ACCESS`)을 넣고, host_audit의 KISA 악화 알림과 FortiGate 변경 알림을 한 번 보내 수신되는지 확인한다.
+- **Python 인터프리터.** 적재 뒤 Asset의 `access.python_interpreter` 값 목록(호스트·값)을 뽑아 옛 값과 대조한다. 새 규칙(절대 경로, venv·semaphore·`/tmp/` 제외)에 걸려 옮겨지지 않은 값이 없는지 본다. `/usr/bin/python3`이 없는 호스트(CentOS 6·7 일부 등)는 이 값을 채운다.
+- **ansible-core 버전.** 운영 Semaphore의 ansible-core 버전을 기록한다. 2.21.4가 아니면 `no_log` 태스크가 실패 사유를 가릴 수 있다(읽기 지점의 Display 출력이 안전망이다).
+- **`token_max_ttl`.** 계열별 값(7200/3600)은 추정이다. 가장 긴 실행(Host Agents Deploy 전체, Repo Maintenance)이 이 안에 끝나는지 본다.
+- **적용 뒤 plan.** `scripts/openbao_apply.py plan`을 다시 돌려 변경이 없는지(종료 코드 0) 확인한다.
+- **`OPENBAO_AGENT_SESSION_CIDRS`.** 새 필수 입력이다. 적용하는 작업 환경에 값이 있는지 확인한다.
 
 ## 5. 되돌리기
 
-- **바로 고친다**: 원인이 데이터(문서 값·키)이면 `operator`로 그 자리에서 고친다.
-- **되돌린다**: 원인이 코드·정책 구조이거나 창이 끝날 때까지 확인 목록을 통과하지 못하면 되돌린다.
+- **바로 고친다.** 원인이 데이터(문서 값·키)이면 `operator`로 그 자리에서 고친다.
+- **되돌린다.** 원인이 코드·정책 구조이거나 창이 끝날 때까지 확인 목록을 통과하지 못하면 되돌린다.
   1. 전환 PR을 revert한다.
   2. 템플릿을 옛 Environment로 돌린다.
   3. 에이전트 세션을 옛 AppRole로 되돌린다(옛 AppRole은 §6까지 남아 있다).

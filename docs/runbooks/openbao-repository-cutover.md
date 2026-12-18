@@ -26,7 +26,7 @@
 ## 4. 다른 저장소 정리
 
 1. 각 `ansible-*` 저장소 문서·테스트에서 `infra-automation`의 OpenBao 스키마·정책·문서를 가리키던 링크가 새 저장소 또는 자기 저장소를 가리키는지 확인한다.
-2. [openbao_contract.md](../openbao_contract.md)의 `schema_copies`와 `pending_approles` 후속 이슈를 처리한다. 역할 선언은 `contracts/openbao_roles.yml`과 `scripts/openbao_contract.py verify-role`로 대조한다.
+2. [openbao_contract.md](../openbao_contract.md)의 `schema_copies`와 후속 이슈를 처리한다. 역할 선언은 `contracts/openbao_roles.yml`과 `scripts/openbao_contract.py verify-role`로 대조한다.
 3. 필요한 문서 PR을 각 저장소에 올려 병합한다. 공개 저장소 규칙에 어긋나는 주소·계정·토큰·운영 결과가 새로 들어가지 않게 한다.
 
 ## 5. `infra-automation` 원본 삭제

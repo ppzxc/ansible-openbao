@@ -1,4 +1,4 @@
-"""`openbao_docs put` — 검증 후 쓰기 (#516, Spec #511 / Ticket-5).
+"""`openbao_docs put` 검증 후 쓰기 (#516, Spec #511 / Ticket-5).
 
 `openbao_docs.py`는 이 모듈의 `register(sub)`만 부른다(하위 명령 단위 모듈 분리).
 
