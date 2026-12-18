@@ -270,13 +270,6 @@ def test_server_denial_reports_status_only(fake, run):
     assert rc == 1 and fake.writes() == [] and "403" in err
 
 
-def test_feature_doc_is_indexed_and_explains_validate_put_and_onboarding_order():
-    text = (ROOT / "docs" / "openbao_docs.md").read_text(encoding="utf-8")
-    assert "openbao_docs.md" in (ROOT / "docs" / "INDEX.md").read_text(encoding="utf-8")
-    for needle in ("`validate`", "`put`", "Credential 먼저, Endpoint 다음", "cas", "getpass"):
-        assert needle in text
-    assert text.index("secrets/assets/<ns>/credentials") < text.index("inventory/assets/<ns>/endpoints")
-
 
 # ---- 코드 리뷰 반영 ------------------------------------------------------------------------------------------------
 

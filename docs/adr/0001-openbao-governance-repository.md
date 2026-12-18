@@ -12,8 +12,8 @@ date: 2026-12-18
 1. 이 저장소(`ppzxc/ansible-openbao`, 공개)를 OpenBao 저장소 거버넌스의 기준 원본으로 둔다. 옮기는 기준 시점은 `infra-automation` 커밋 `d0a9088e739f959d867f15377521bd55a7a8410e`이다.
 2. 소유 범위는 `schemas/openbao/`, `openbao/`(정책 HCL·`roles.yml`), `scripts/openbao_*.py`, `scripts/run-periodic-check.sh`, `lookup_plugins/_bao_http.py`, 관련 테스트·fixture·문서·런북·ADR-0014로 한정한다.
 3. 동작은 그대로 옮긴다. 출력 형식(`문서 경로<TAB>JSON 포인터<TAB>규칙 이름`, 값 미출력), 종료 코드, `put`의 검증·CAS·프롬프트·파일 거부, `apply plan/apply`의 차이 계산·적용 제약, Periodic Check의 규칙과 알림(값 없는 요약, 최대 50줄), `periodic_check` 정책의 읽기·목록 전용을 유지한다.
-4. `infra-automation`은 전환 중 동작을 바꾸지 않는다. 새 저장소를 먼저 검증하고 병행 실행으로 같은 결과를 대조한 뒤 원본 파일을 삭제한다([openbao-repository-cutover](../runbooks/openbao-repository-cutover.md)).
-5. 다른 `ansible-*` 저장소의 역할 코드·플레이북·공용 읽기 지점(`_openbao_reader.py`·`openbao_connection.py` 등)은 이 저장소로 옮기지 않는다. 이 저장소는 스키마·정책·역할 선언 계약만 `contracts/openbao_roles.yml`에 두고 `scripts/openbao_contract.py`로 검증한다. 각 소비 저장소의 스키마 사본·fixture 동기화 규칙과 후속 이슈는 [openbao_contract.md](../openbao_contract.md)에 적는다.
+4. `infra-automation`은 전환 중 동작을 바꾸지 않는다. 새 저장소를 먼저 검증하고 병행 실행으로 같은 결과를 대조한 뒤 원본 파일을 삭제한다.
+5. 다른 `ansible-*` 저장소의 역할 코드·플레이북·공용 읽기 지점(`_openbao_reader.py`·`openbao_connection.py` 등)은 이 저장소로 옮기지 않는다. 이 저장소는 스키마·정책·역할 선언 계약만 `contracts/openbao_roles.yml`에 두고 `scripts/openbao_contract.py`로 검증한다. 각 소비 저장소의 스키마 사본과 fixture 동기화 규칙은 이슈 트래커에 기록한다.
 6. `scripts/openbao_migrate.py`는 일회용 전환 도구다. 옛 `infra/prod/host` 구조 삭제가 끝나면 스크립트와 테스트를 삭제한다.
 7. 공개 저장소 규칙을 지킨다. 실제 주소·계정·토큰·문서 값·점검 결과·장비/호스트 이름을 코드·문서·fixture·이슈에 쓰지 않고 가명만 쓴다. 품질 게이트는 시크릿 검사, 인프라 상세 검사, ruff, mypy, 계약 검사, pytest다.
 

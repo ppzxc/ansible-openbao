@@ -199,10 +199,10 @@ def test_reference_violation_fails(env):
 
 def test_host_only_in_semaphore_inventory_fails(env):
     fake, rec = env
-    rec.hosts = HOSTS + ["ns9999"]
+    rec.hosts = HOSTS + ["ns0098"]
     r = run(fake)
     assert r.returncode == 1
-    assert "inventory/assets/ns9999\t#\tinventory_missing_asset" in alert_text(rec)
+    assert "inventory/assets/ns0098\t#\tinventory_missing_asset" in alert_text(rec)
 
 
 def test_recent_orphan_asset_only_warns_in_log(env):

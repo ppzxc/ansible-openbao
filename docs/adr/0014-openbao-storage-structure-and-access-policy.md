@@ -9,14 +9,14 @@ date: 2026-11-17
 
 OpenBao의 거의 모든 데이터가 `infra/prod/host` 네임스페이스의 `hosts/<ns>` 한 문서에 쌓여 있었다. ISMS 메타데이터, 접속 주소, 계정 이름, 에이전트 설정, API 토큰이 섞였고, 키 이름은 도구 이름(`ansible_host`)과 별칭(`ip`, `host`, `public_ip`)으로 갈라졌다. 네임스페이스·마운트·접두사를 정하는 손잡이가 역할마다 복사돼 기본값도 서로 달랐고, 모든 Semaphore 템플릿이 Environment 하나와 AppRole 하나를 같이 썼다. 웹훅 감시 작업도 모든 호스트의 root 비밀번호를 읽을 수 있었다. 등록은 UI·CLI로 직접 해서 형식 검증이 없었고, 정책은 손으로 바꾸고 이력이 없었다. 이 구조로는 Host Audit 유형 확장(네트워크 장비·웹·DB)을 받을 수 없었다. 서버가 아닌 Asset, 경유 접속, 여러 Endpoint를 표현할 자리가 없기 때문이다.
 
-이 결정은 Map #500(#501~#510)에서 정했고 Spec #511이 구현한다. 용어는 `CONTEXT.md`의 Asset·Endpoint·Credential·Automation Identity·Service·Operator를 따른다. 일괄 전환은 한 번 하는 절차라 ADR이 아니라 런북이다([openbao-cutover](../runbooks/openbao-cutover.md)).
+이 결정은 Map #500(#501~#510)에서 정했고 Spec #511이 구현한다. 용어는 `CONTEXT.md`의 Asset·Endpoint·Credential·Automation Identity·Service·Operator를 따른다. 일괄 전환은 한 번 하는 절차라 ADR이 아니라 운영 절차로 다룬다.
 
 ## Decision
 
 1. **네임스페이스는 `infra` 1단이고 그 안에 KV v2 마운트를 둘 둔다.** 비밀이 아닌 값은 `inventory/`, 비밀만 담는 곳은 `secrets/`다. 네임스페이스·마운트는 공용 읽기 지점 한 곳에서만 설정하고, 역할마다 복사된 접두사 변수와 대체 읽기 체인은 없앤다. 필수 문서나 필수 키가 없으면 대체값 없이 실패한다.
 2. **저장은 소유 대상별로, 접근은 작업 계열별로 나눈다.** 소유 대상은 Asset, Service, Operator, Automation Identity다. 같은 Asset의 정보도 비밀이 아닌 값은 `inventory/`, 비밀은 `secrets/`에 두고, 무엇을 읽을 수 있는지는 정책이 정한다. 문서 종류별 경로 골격은 스키마와 `index.yml`이 원본이다.
 3. **스키마를 강제하고 쓰기는 등록 도구로만 한다.** 문서 종류마다 JSON Schema(2020-12)를 저장소에 두고, 경로 패턴 → 스키마 대응표는 `index.yml` 한 파일로 한다. `validate`·`put`·`check`가 같은 검증 코드를 쓰고, `put`은 `cas`로 동시 수정을 막는다. 모든 객체는 `additionalProperties: false`다. 매일 정기 점검(Periodic Check)이 전체를 스키마·참조·Semaphore 인벤토리와 대조한다. "등록은 도구로만"은 정책으로 강제할 수 없는 운영 규칙이다.
-4. **정책·AppRole·마운트·userpass는 OpenTofu 코드로 관리한다.** `hashicorp/vault` provider(버전 고정)를 쓰고 Semaphore 템플릿으로 Auto Approve 없이 적용한다. state는 S3 호환 저장소에 두고 `pbkdf2`로 state·plan을 암호화한다. AppRole `secret_id`는 state에 남지 않도록 OpenTofu로 발급하지 않고 response-wrapping 수동 런북으로 발급한다([openbao-operations](../runbooks/openbao-operations.md)).
+4. **정책·AppRole·마운트·userpass는 OpenTofu 코드로 관리한다.** `hashicorp/vault` provider(버전 고정)를 쓰고 Semaphore 템플릿으로 Auto Approve 없이 적용한다. state는 S3 호환 저장소에 두고 `pbkdf2`로 state·plan을 암호화한다. AppRole `secret_id`는 state에 남지 않도록 OpenTofu로 발급하지 않고 response-wrapping 수동 절차로 발급한다.
 5. **AppRole은 작업 계열마다 하나다.** 정책은 경로 묶음 단위의 작은 정책이고 AppRole이 `token_policies`로 조합한다. 계열 × 경로 매트릭스의 원본은 정책 HCL이며 문서에 복사하지 않는다. 정책 경로는 `+`와 끝자리 `*`만 쓰므로 "이번 실행 Asset만 읽기" 제한은 만들 수 없고 문서 종류로 나눈다. 기계 계열 중 list 권한은 `periodic_check`에만 준다.
 6. **사람은 일상용 `operator`와 비상용 `admin`으로 나눈다.** `operator`는 `infra` 안 userpass 사용자로 전체 읽기(list 포함, 등록 도구의 `check`와 참조 확인에 필요)와 create/update만 하고 delete·destroy·`sys/`는 없다. 삭제·영구 삭제·정책 수동 변경은 루트 네임스페이스의 `admin`으로만 한다. 에이전트 세션(`agent_session`)은 `inventory/` 전체와 `secrets/`의 메타데이터(키 이름·버전)만 읽고 비밀 값은 읽지 못한다.
 7. **전환은 이중 읽기 없이 한 번에 한다.** 운영에 영향 없는 준비 PR을 먼저 병합하고, 동결 창에서 이전 스크립트로 적재한 뒤 전환 PR 하나를 병합한다. 옛 `infra/prod/host`는 읽기 전용으로 남겨 되돌리기를 코드 revert와 Environment 복귀로 끝낸다.
@@ -41,4 +41,4 @@ OpenBao의 거의 모든 데이터가 `infra/prod/host` 네임스페이스의 `h
 - applier AppRole은 사실상 관리자 권한이다. secret_id를 짧게 두고 러너 CIDR로 묶어 노출을 줄인다.
 - 이 ADR은 ADR-0006 §2.2(OpenBao KV 스키마)·ADR-0009·ADR-0012의 OpenBao 위치 서술을 대체한다. 개정 줄은 그 ADR 끝에 붙어 있다.
 
-- (개정, 2026-11-18) 결정 4의 도구 선택(#505: OpenTofu)을 `scripts/openbao_apply.py`(Python 적용 스크립트)로 대체한다. 이유는 운영 도구 추가 부담이다. state 저장소·암호화 passphrase 보관·provider 호환 관리를 없앴다. 선언 원본은 `openbao/roles.yml`과 `openbao/policies/*.hcl`, 적용 방법은 [openbao_apply.md](../openbao_apply.md)다. `secret_id` 수동 발급, applier의 사실상 관리자 권한과 가드레일 성격, Periodic Check의 코드 밖 객체 탐지(`not_in_code`)는 그대로다. 위 본문의 OpenTofu·state·Auto Approve 서술은 이 줄로 대체된다.
+- (개정, 2026-11-18) 결정 4의 도구 선택(#505: OpenTofu)을 `scripts/openbao_apply.py`(Python 적용 스크립트)로 대체한다. 이유는 운영 도구 추가 부담이다. state 저장소·암호화 passphrase 보관·provider 호환 관리를 없앴다. 선언 원본은 `openbao/roles.yml`과 `openbao/policies/*.hcl`, 적용 도구는 `scripts/openbao_apply.py`다. `secret_id` 수동 발급, applier의 사실상 관리자 권한과 가드레일 성격, Periodic Check의 코드 밖 객체 탐지(`not_in_code`)는 그대로다. 위 본문의 OpenTofu·state·Auto Approve 서술은 이 줄로 대체된다.

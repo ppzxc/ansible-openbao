@@ -9,5 +9,5 @@ internal_addresses:
 personal_info_systems:
   - ns0001
 device_admin_accounts:
-  - device: ns0900
+  - device: ns0008
     accounts: [fake-fwadmin]

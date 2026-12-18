@@ -6,9 +6,9 @@
     uv run python scripts/check_infra_details.py FILE ...   # 지정한 파일
 
 허용(가명): RFC 5737 문서용 IPv4(192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24), loopback, 0.0.0.0, 넷마스크,
-IPv6 문서용(2001:db8::/32)·loopback·link-local, example.com/.net/.org·.example·.test·.invalid 메일.
+IPv6 문서용(2001:db8::/32)·loopback·link-local, example.com/.net/.org·.example·.test·.invalid 메일, 관리번호 ns0001~ns0099.
 막음: 그 밖의 IPv4/IPv6 리터럴, 내부용 TLD(.local·.internal·.lan·.corp·.intranet·.home.arpa) 호스트명,
-허용 도메인 밖의 메일 주소, 로컬 금지 목록(.infra-denylist 또는 $OPENBAO_INFRA_DENYLIST, 한 줄에 정규식 하나,
+허용 도메인 밖의 메일 주소, 허용 범위 밖 관리번호, 로컬 금지 목록(.infra-denylist 또는 $OPENBAO_INFRA_DENYLIST, 한 줄에 정규식 하나,
 저장소에 커밋하지 않음)에 맞는 문자열.
 예외: 줄에 ``infra-check: allow``를 적거나, .infra-check-ignore에 경로 glob을 적는다.
 """
@@ -33,6 +33,7 @@ EMAIL = re.compile(r"[\w.+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})")
 INTERNAL_HOST = re.compile(
     r"\b(?:[A-Za-z0-9-]+\.)+(?:local|internal|lan|corp|intranet|intra|home\.arpa)\b(?![\w-])", re.IGNORECASE
 )
+MANAGEMENT_ID = re.compile(r"\bns(\d{4})\b")
 
 ALLOWED_V4 = [ipaddress.ip_network(n) for n in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24", "127.0.0.0/8")]
 ALLOWED_V6 = [ipaddress.ip_network(n) for n in ("2001:db8::/32", "::1/128", "fe80::/10", "::/128")]
@@ -79,6 +80,7 @@ def scan_text(text: str, path: str, denylist: Sequence[str] = ()) -> list[str]:
         hits += [("IPv6", m) for m in IPV6.findall(line) if not _v6_allowed(m)]
         hits += [("mail", m.group(0)) for m in EMAIL.finditer(line) if not _mail_allowed(m.group(1))]
         hits += [("internal host", m.group(0)) for m in INTERNAL_HOST.finditer(line)]
+        hits += [("management id", m.group(0)) for m in MANAGEMENT_ID.finditer(line) if int(m.group(1)) > 99]
         hits += [("denylist", m.group(0)) for d in deny for m in d.finditer(line)]
         findings += [f"{path}:{lineno}: {kind}: {value}" for kind, value in hits]
     return findings

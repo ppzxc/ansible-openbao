@@ -400,8 +400,8 @@ def test_keys_that_normalise_to_the_same_name_are_a_collision_error():
 
 def test_account_document_without_host_document_is_an_error():
     old = old_docs()
-    old["hosts/ns0999/users/bk"] = {"username": "bk", "type": "PASSWORD", "password": "x"}
-    assert any("ns0999" in e and "no_host_document" in e for e in om.build_new(old, SKIP).errors)
+    old["hosts/ns0099/users/bk"] = {"username": "bk", "type": "PASSWORD", "password": "x"}
+    assert any("ns0099" in e and "no_host_document" in e for e in om.build_new(old, SKIP).errors)
 
 
 def test_bad_skip_file_is_an_exit_code_not_a_traceback(servers, tmp_path):
@@ -488,7 +488,7 @@ def test_device_without_password_is_left_to_validation_and_orphan_fortigate_is_a
     del old["hosts/ns0003"]["ansible_password"]
     plan = om.build_new(old, SKIP)
     assert ("secrets/assets/ns0003/credentials/netadmin", "#", "required") in [tuple(v) for v in ov.validate_store(plan.store, SCHEMA_DIR)]
-    old["fortigate/ns0999/extra"] = {"x": "y"}
+    old["fortigate/ns0099/extra"] = {"x": "y"}
     assert any("no_host_document" in e or "unmapped_document" in e for e in om.build_new(old, SKIP).errors)
 
 
@@ -543,7 +543,7 @@ def test_device_login_with_a_hyphen_gets_a_snake_case_credential_name_and_keeps_
 
 
 def test_sqlite_snapshot_paths_become_path_objects():
-    """옛 값은 경로 문자열 목록, 새 스키마는 {path} 객체 목록이다(docs/backup.md)."""
+    """옛 값은 경로 문자열 목록, 새 스키마는 {path} 객체 목록이다(테스트 전용 스키마)."""
     old = {"hosts/ns0003": _device("netadmin")["hosts/ns0003"], "hosts/ns0003/agents": {
         "backup_sqlite_snapshots": ["/srv/fake/a.db", "/srv/fake/b.db"]}}
     p = om.build_new(old)

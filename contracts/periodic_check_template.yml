@@ -1,0 +1,19 @@
+# Periodic Check Semaphore template contract.
+template:
+  name: "[점검] 비밀 저장소 정기 점검 (OpenBao)"
+  app: bash
+  repository: ppzxc/ansible-openbao
+  script: scripts/run-periodic-check.sh
+  environment: periodic_check
+  schedule_utc: "30 8 * * *"
+
+environment:
+  variables:
+    - VAULT_ADDR
+    - VAULT_NAMESPACE
+    - VAULT_ROLE_ID
+    - VAULT_SECRET_ID
+  forbidden_variables:
+    - VAULT_TOKEN
+    - VAULT_MOUNT
+    - OPENBAO_HOSTS_PREFIX

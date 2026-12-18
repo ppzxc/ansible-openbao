@@ -413,12 +413,6 @@ def test_operator_policy_is_attached_to_userpass_users():
     assert _roles_yml()["operator"]["policies"] == ["operator"]
 
 
-def test_index_matches_documented_operator_list_decision():
-    adr = (ROOT / "docs" / "adr" / "0014-openbao-storage-structure-and-access-policy.md").read_text(encoding="utf-8")
-    runbook = (ROOT / "docs" / "runbooks" / "openbao-operations.md").read_text(encoding="utf-8")
-    assert "list 포함" in adr
-    assert "list 포함" in runbook
-
 
 def test_the_applier_policy_says_plainly_that_it_is_effectively_admin_and_the_deny_is_only_a_guardrail():
     text = (POLICIES / "applier.hcl").read_text(encoding="utf-8")

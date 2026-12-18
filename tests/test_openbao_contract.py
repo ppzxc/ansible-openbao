@@ -92,14 +92,6 @@ def test_verify_schema_copy_reports_unknown_pattern_unless_declared_local_only(t
     assert oc.verify_schema_copy(manifest, "ppzxc/ansible-vulnerability", target, ROOT) == []
 
 
-def test_contract_doc_records_update_and_sync_rules():
-    doc = (ROOT / "docs" / "openbao_contract.md").read_text(encoding="utf-8")
-    for needle in (
-        "schemas/openbao/", "contracts/openbao_roles.yml", "verify-role", "verify-schema-copy",
-        "기준 원본", "후속 이슈",
-    ):
-        assert needle in doc
-    assert "openbao_contract.md" in (ROOT / "docs" / "INDEX.md").read_text(encoding="utf-8")
 
 @pytest.mark.parametrize("repo", ["ppzxc/ansible-provisioning", "ppzxc/ansible-log-review", "ppzxc/ansible-vulnerability"])
 def test_schema_copy_manifest_entries_are_documented(repo):
