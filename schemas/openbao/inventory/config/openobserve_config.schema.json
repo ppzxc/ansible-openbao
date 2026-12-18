@@ -148,7 +148,7 @@
     },
     "fortigate_syslog_roster": {
       "type": "array",
-      "description": "방화벽 수신 중단 감시 장비. 관리번호, HA 쌍(ns0380+ns0381), 또는 관리번호로 못 바꾼 장비의 devname 그대로의 이름.",
+      "description": "방화벽 수신 중단 감시 장비. 관리번호, HA 쌍(ns0001+ns0002), 또는 관리번호로 못 바꾼 장비의 devname 그대로의 이름.",
       "items": {
         "type": "string",
         "minLength": 1

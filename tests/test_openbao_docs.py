@@ -325,6 +325,6 @@ def test_gws_directory_read_accepts_the_two_required_string_keys():
 
 
 def test_gws_directory_read_accepts_sa_json_stored_as_an_object():
-    """소비 쪽(idc-access envload)이 객체는 json.dumps로 문자열화해 쓰므로, 객체로 둔 서비스 계정 JSON도 유효하다."""
+    """소비 쪽(원장 저장소 envload)이 객체는 json.dumps로 문자열화해 쓰므로, 객체로 둔 서비스 계정 JSON도 유효하다."""
     doc = {"sa_json": {"type": "service_account", "client_email": "fake@x", "private_key": "FAKE"}, "customer_id": "C0fake"}
     assert ov.validate_store({"secrets/services/gws/directory_read": doc}, SCHEMA_DIR) == []
