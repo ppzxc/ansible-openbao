@@ -34,7 +34,7 @@ Environment 이름은 `periodic_check`이며 다른 템플릿과 공유하지 �
 | Survey·Extra variables | 없음 |
 | 실행 방식 | 매일 1회 스케줄, 수동 실행 가능 |
 
-`scripts/run-periodic-check.sh`는 저장소 루트에서 `python3 scripts/openbao_docs.py check "$@"`를 실행하고 종료 코드를 그대로 전달한다. 러너에는 `jsonschema`와 `PyYAML`이 설치돼 있어야 하며 이 저장소의 `requirements-test.txt`에 고정한다.
+`scripts/run-periodic-check.sh`는 저장소 루트에서 `python3 scripts/openbao_docs.py check "$@"`를 실행하고 종료 코드를 그대로 전달한다. 러너는 `jsonschema`와 `PyYAML`을 설치해야 한다. 이 저장소는 버전을 `requirements-test.txt`에 고정한다.
 
 ## 6. 스케줄
 

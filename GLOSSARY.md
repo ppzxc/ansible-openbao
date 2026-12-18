@@ -7,7 +7,7 @@
 _Avoid_: 원본 저장소(infra-automation을 뜻할 때 모호함)
 
 **문서(Document).**
-OpenBao KV v2 마운트에 저장되는 YAML/JSON 값 하나. 경로는 `<마운트>/<경로>`이며 `<마운트>`는 `inventory` 또는 `secrets`다.
+OpenBao KV v2 마운트가 보관하는 YAML/JSON 값 하나. 경로는 `<마운트>/<경로>`이며 `<마운트>`는 `inventory` 또는 `secrets`다.
 _Avoid_: 시크릿(값을 뜻할 때), 레코드
 
 **스키마(Schema).**

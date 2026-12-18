@@ -109,12 +109,12 @@ Semaphore API 읽기는 Service `semaphore`를 쓴다: 주소 `inventory/service
 
 1. Semaphore 템플릿 로그에서 실패 줄(`문서 경로`, `규칙 이름`)과 경고 줄을 확인한다. 알림에도 같은 줄이 있다.
 2. 규칙별 조치:
-   - 스키마·참조 규칙: 해당 문서를 고쳐 `openbao_docs.py put`으로 다시 등록한다. 스키마를 바꾼 PR 뒤라면 데이터 이전이 빠진 문서다. 참조 위반은 Credential을 먼저 등록하고 Endpoint를 나중에 등록한다.
+   - 스키마·참조 규칙: 위반 문서를 고쳐 `openbao_docs.py put`으로 다시 등록한다. 스키마를 바꾼 PR 뒤라면 데이터 이전이 빠진 문서다. 참조 위반은 Credential을 먼저 등록하고 Endpoint를 나중에 등록한다.
    - `read_failed`·`list_failed`: `periodic_check` 정책과 토큰(네임스페이스 `infra`)을 확인한다. 문서가 깨진 것이 아니라 읽기 권한 문제일 수 있다.
    - `inventory_missing_asset`: 인벤토리에 새로 넣은 호스트의 Asset 문서를 `put`으로 등록한다(편입 체크리스트). 인벤토리에서 빠졌어야 하는 호스트면 인벤토리를 고친다.
    - `orphan_asset_stale`: 폐기된 호스트라면 Asset 문서를 정리한다(`operator`에는 삭제 권한이 없으므로 비상용 `admin` 런북). 편입 대기 중이라면 문서를 한 번 갱신하거나 인벤토리에 넣는다.
    - `semaphore_*`: `inventory/services/semaphore`·`secrets/services/semaphore/inventory_read` 문서와 토큰 유효성, Semaphore 접속을 확인한다.
-   - `secret_id_expiring`: `openbao-operations` 런북으로 해당 role의 secret_id를 새로 발급하고 Environment를 교체한다(180일 교체 주기).
+   - `secret_id_expiring`: `openbao-operations` 런북으로 그 role의 secret_id를 새로 발급하고 Environment를 교체한다(180일 교체 주기).
    - `not_in_code`: 손으로 만든 객체다. 의도한 것이면 `openbao/`에 코드로 옮기고, 아니면 `admin` 런북으로 지운다. 악의적 변경 가능성도 함께 본다(#505).
 3. 고친 뒤 템플릿을 수동으로 한 번 더 돌려 통과를 확인한다.
 

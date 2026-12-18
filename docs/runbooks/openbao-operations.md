@@ -34,7 +34,7 @@ Semaphore용 AppRole의 `secret_id`는 TTL이 180일이고 러너 CIDR에 묶여
    unset BAO_TOKEN
    ```
 
-4. 해당 계열 템플릿을 한 번 실행해 로그인되는지 확인한다(읽기 전용 실행이나 `--check`).
+4. 그 계열 템플릿을 한 번 실행해 로그인되는지 확인한다(읽기 전용 실행이나 `--check`).
 5. 확인이 끝나면 옛 secret_id를 accessor로 폐기한다.
 
    ```bash
@@ -106,7 +106,7 @@ Credential을 지우면 그것을 가리키는 Endpoint의 접속이 깨진다. 
 2. 참조를 찾는다. Endpoint의 `credential`·`become.credential`, Asset 문서 `access`의 `admin_credentials`·`bootstrap_credential`, 경유(`via`)로 이 Asset의 Endpoint를 쓰는 다른 Asset을 모두 확인한다. 도구가 있으면 `openbao_docs check`가 깨진 참조를 알려 준다.
 3. 참조가 남아 있으면 먼저 참조하는 문서를 `operator`로 고쳐 다른 Credential을 가리키게 한다. 참조가 하나라도 남으면 지우지 않는다.
 4. 소프트 삭제(최신 버전 삭제)를 먼저 한다. 영구 삭제(destroy)는 소프트 삭제 뒤 Periodic Check가 통과하고 접속 작업이 정상임을 확인한 다음에만 한다.
-5. 삭제 뒤 `openbao_docs check`로 전체를 대조하고, 해당 Asset을 쓰는 계열의 대표 실행을 한 번 돌린다.
+5. 삭제 뒤 `openbao_docs check`로 전체를 대조하고, 그 Asset을 쓰는 계열의 대표 실행을 한 번 돌린다.
 
 ### 7.2 정책 수동 변경
 

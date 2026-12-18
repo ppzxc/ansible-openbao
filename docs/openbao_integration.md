@@ -1,6 +1,6 @@
 # OpenBao 구조와 읽기 지점
 
-이 저장소가 소유한 OpenBao 저장소 거버넌스 기준이 소비 저장소의 자동화와 어떻게 맞물리는지 설명한다: 어디에 무엇을 저장하는지, 코드가 어떻게 읽는지, 누가 무엇을 읽을 수 있는지, 없으면 어떻게 실패하는지. 결정과 기각한 대안은 [ADR-0014](adr/0014-openbao-storage-structure-and-access-policy.md), 용어는 [CONTEXT.md](../CONTEXT.md)(Asset·Endpoint·Credential·Automation Identity·Service·Operator)를 따른다. 소비 저장소의 역할 코드·플레이북·lookup 플러그인은 각 저장소 또는 공통 컬렉션 소유이며 이 저장소는 스키마·정책·계약만 소유한다.
+이 문서는 이 저장소가 소유한 OpenBao 저장소 거버넌스 기준과 소비 저장소 자동화의 관계를 설명한다. 어디에 무엇을 저장하는지, 코드가 어떻게 읽는지, 누가 무엇을 읽을 수 있는지, 없으면 어떻게 실패하는지 다룬다. 결정과 기각한 대안은 [ADR-0014](adr/0014-openbao-storage-structure-and-access-policy.md), 용어는 [CONTEXT.md](../CONTEXT.md)(Asset·Endpoint·Credential·Automation Identity·Service·Operator)를 따른다. 소비 저장소의 역할 코드·플레이북·lookup 플러그인은 각 저장소 또는 공통 컬렉션 소유이며 이 저장소는 스키마·정책·계약만 소유한다.
 
 문서 키의 정의는 이 문서에 복사하지 않는다. 원본은 `schemas/openbao/`의 스키마(키 설명은 각 스키마의 `description`)와 경로 패턴 대응표 `schemas/openbao/index.yml`이다. 누가 어느 경로를 읽는지의 원본은 `openbao/policies/*.hcl`과 `openbao/roles.yml`이다.
 
@@ -37,7 +37,7 @@ flowchart LR
 ## 3. 저장 규칙
 
 1. **소유 대상별로 둔다.** 한 문서에는 한 소유 대상의 값만 있다. 같은 Asset의 값이라도 비밀이 아니면 `inventory/`, 비밀이면 `secrets/`다.
-2. **계산값은 저장하지 않는다.** 주소를 이름으로 줄인 값, 파일명, 다른 문서에서 유도되는 값은 코드가 계산한다.
+2. **계산값은 저장하지 않는다.** 주소를 이름으로 줄인 값, 파일명, 다른 문서의 값으로 계산할 수 있는 값은 코드가 계산한다.
 3. **그룹 공통값은 OpenBao가 아니다.** 여러 호스트가 같이 쓰는 설정은 Semaphore 인벤토리의 그룹 변수나 역할 `defaults/`에 둔다. 저장소의 `inventory/group_vars`는 Semaphore 인벤토리에 적용되지 않으므로 쓰지 않는다.
 4. **비밀을 Git·실행 변수에 두지 않는다.** 역할이 문서의 값을 실행 변수(Extra variables)로 덮어쓰게 두지 않는다. 바꾸려면 문서를 고친다.
 5. **키 이름은 도메인 용어의 snake_case다.** 도구 이름(`ansible_host`)이나 별칭을 쓰지 않는다. 스키마는 `additionalProperties: false`라 모르는 키는 등록되지 않는다.
@@ -63,7 +63,7 @@ SSH·API 접속 정보는 Asset 문서의 Endpoint와 Credential이 정한다. �
 | `preference` | Endpoint 이름의 선호 순서 목록(작업 기본값. 서버 `[ssh]`, FortiGate `[https]`, Cisco `[ssh, telnet]`). 등록된 것 중 첫 번째만 쓴다. 접속에 실패해도 다른 Endpoint로 넘어가지 않는다 |
 | `credential` | 선택. Endpoint 기본 Credential 대신 쓸 이름(`access` 절의 admin·bootstrap). 기본과 다르면 그 Credential 자신의 비밀로 로그인한다 |
 
-결과(비밀을 담으므로 `no_log`): `endpoint`·`protocol`·`address`·`port`, `credential`(로그인에 쓴 이름), `login`(`mode`: `identity`·`password`·`key`·`token`과 `username` 및 해당 비밀), `become`(`method`: `sudo`·`su`·`enable`, `password`; 승격이 없으면 `{}`), `password_auth_exception`(identity 없는 ssh Endpoint를 Credential 자신의 비밀번호로 로그인하면 true), `via`(경유 체인, 컨트롤러에서 가까운 경유지부터).
+결과는 비밀을 담으므로 `no_log`를 붙인다. 결과에는 다음 필드가 있다. `endpoint`, `protocol`, `address`, `port`, `credential`(로그인에 쓴 이름), `login`(`mode`: `identity`·`password`·`key`·`token`과 `username`, 그리고 `login` 비밀), `become`(`method`: `sudo`·`su`·`enable`, `password`, 승격이 없으면 `{}`), `password_auth_exception`(identity 없는 ssh Endpoint를 Credential 비밀번호로 로그인하면 true), `via`(컨트롤러에서 가까운 경유지부터 나열한 경유 체인).
 
 - **Automation Identity.** Endpoint에 `identity: automation`이면 Automation Identity 키(`secrets/automation/ssh`)로 Credential의 `username`에 로그인하고 Credential `password`는 승격에만 쓴다. 없으면 Credential 자신의 비밀로 로그인한다(identity 없는 ssh Endpoint를 Credential 자신의 비밀번호로 로그인하면 예외로 취급해 `password_auth_exception`이 true다. identity가 없어도 ssh_key Credential로 로그인하면 키 접속이라 false다).
 - **승격.** 비밀번호는 `become.credential`의 비밀번호이고, 생략하면 로그인 Credential의 `password`다. `su`는 비밀번호가 없으면 실패한다.
@@ -93,9 +93,9 @@ SSH·API 접속 정보는 Asset 문서의 Endpoint와 Credential이 정한다. �
 - **https 인증서는 기본으로 검증한다.** 사설 CA는 `VAULT_CACERT`(`vault_cacert`)로 준다. 검증을 끄려면 `vault_validate_certs: false` 또는 `VAULT_SKIP_VERIFY=true`이고 마지막 수단이다.
 - **토큰 TTL은 30분이다.** 로그인은 프로세스 안에서만 캐시한다. Ansible은 호스트·태스크마다 프로세스를 나누므로 `@token`을 받아 두지 않는 읽기는 그 호스트·태스크마다 로그인한다. 긴 플레이(Host Audit의 드리프트 하위 실행 등)가 만료된 토큰을 들고 있지 않도록 오래 쓸 토큰은 일찍 받아 두지 않는다.
 - **만료된 토큰은 한 번 다시 로그인한다.** `_vault_token`으로 읽다가 403이면 AppRole로 새로 로그인해 같은 읽기를 되풀이한다(30분 넘게 걸리는 실행의 후반 호스트가 멈추지 않게 한다). 새 토큰은 그 읽기 호출 안에서만 쓰이므로, 만료 뒤에는 태스크마다 로그인이 한 번씩 더 나간다. 정책이 막은 403은 다시 로그인해도 같은 403이라 그대로 실패한다. `VAULT_ROLE_ID`/`VAULT_SECRET_ID`가 없으면 되풀이하지 못하고 실패한다.
-- **실패 사유는 `no_log`와 무관하게 보인다.** 읽기 지점과 접속 해석 lookup은 실패 메시지(문서 경로와 HTTP 상태·예외 종류·키 이름만, 응답 본문과 비밀은 없음)를 Ansible 표시 채널로도 낸다. 비밀을 돌려주는 태스크가 `no_log: true`여도 운영자가 403(정책)과 연결 오류(주소·TLS)를 구분할 수 있다. 고정 ansible-core 2.21.4에서는 인자 해석 중 lookup 오류가 `no_log`여도 이미 보이므로(같은 메시지가 한 번 더 나온다) 이 표시는 버전·문맥에 따라 `no_log`가 사유를 가릴 때를 위한 안전장치다. 호출자가 `errors='ignore'`·`'warn'`으로 실패를 직접 다루는 읽기는 `quiet=true`를 함께 줘 이 표시를 ERROR에서 상세(`-vv`) 수준으로 낮춘다(기본 strict는 항상 ERROR로 낸다).
+- **실패 사유는 `no_log`와 무관하게 보인다.** 읽기 지점과 접속 해석 lookup은 실패 메시지(문서 경로와 HTTP 상태·예외 종류·키 이름만, 응답 본문과 비밀은 없음)를 Ansible 표시 채널로도 낸다. 비밀을 돌려주는 태스크가 `no_log: true`여도 운영자가 403(정책)과 연결 오류(주소·TLS)를 구분할 수 있다. 고정 ansible-core 2.21.4에서는 인자 해석 중 lookup 오류가 `no_log`여도 이미 보인다. 같은 메시지가 한 번 더 나온다. 그러므로 이 표시는 버전과 문맥에 따라 `no_log`가 사유를 가릴 때를 위한 안전장치다. 호출자가 `errors='ignore'`·`'warn'`으로 실패를 직접 다루는 읽기는 `quiet=true`를 함께 줘 이 표시를 ERROR에서 상세(`-vv`) 수준으로 낮춘다(기본 strict는 항상 ERROR로 낸다).
 - **같은 읽기 호출 안에서는 문서를 한 번만 읽는다.** 한 lookup 호출(`Reader`)이 읽은 문서는 다시 HTTP로 읽지 않는다.
-- **우회(`openbao_fixture`).** 변수 `openbao_fixture`가 정의돼 있으면 네트워크 없이 그 안에서만 답한다. 키는 `<마운트>/<문서 경로>`, 값은 문서다. 없는 키는 404와 같다. molecule·테스트용이며 운영 템플릿의 Extra variables에 넣지 않는다.
+- **우회(`openbao_fixture`).** 호출자가 `openbao_fixture` 변수를 설정하면 네트워크 없이 그 안에서만 답한다. 키는 `<마운트>/<문서 경로>`, 값은 문서다. 없는 키는 404와 같다. molecule·테스트용이며 운영 템플릿의 Extra variables에 넣지 않는다.
 - 운영자가 로컬에서 쓰는 `scripts/`의 도구(`openbao_docs.py`, 수집 스크립트)는 읽기 지점이 아니라 자기 접속 코드를 쓰며 운영자 토큰(`VAULT_TOKEN`)을 받을 수 있다. 이 예외는 Ansible 쪽으로 새지 않는다.
 
 ### 5.2 계열, 템플릿, Environment
@@ -168,7 +168,13 @@ monitoring_openbao_required:
 
 특정 호스트만 돌리려면 Extra variable `target_hosts`를 준다: `ansible-playbook -i <인벤토리> <플레이북> -e "target_hosts=<호스트>"`.
 
-새 역할이 OpenBao 문서를 읽으면 (1) `vars/main.yml`에 `<역할>_openbao_required`를 선언하고 (2) 그 역할을 돌리는 계열 AppRole 정책이 패턴을 읽게 하며 (3) 이 저장소의 `contracts/openbao_roles.yml`에 역할↔계열과 선언을 더하고 `scripts/openbao_contract.py verify-role`로 확인한다. 정책 누락은 `tests/test_openbao_contract.py`와 `tests/test_openbao_policies.py`가 잡는다. 공용 읽기 지점의 lookup이 대신 읽는 문서(호스트 묶음의 관리 계정 공개키 `inventory/operators/<계정>` 등)는 `contracts/openbao_roles.yml`의 `family_lookup_reads`에 적고, lookup 플러그인 소유 저장소/공통 컬렉션의 계약 테스트가 코드의 `read()` 호출과 대조한다. 선언이 읽은 문서에서 채워졌는지는 소비 저장소의 공용 필터 `openbao_required_gaps`로 본다.
+새 역할이 OpenBao 문서를 읽으면 다음 세 가지를 한다.
+
+1. `vars/main.yml`에 `<역할>_openbao_required`를 선언한다.
+2. 그 역할을 돌리는 계열 AppRole 정책이 패턴을 읽게 한다.
+3. `contracts/openbao_roles.yml`에 역할과 계열, 선언을 더한다. 그다음 `scripts/openbao_contract.py verify-role`로 대조한다.
+
+정책 누락은 `tests/test_openbao_contract.py`와 `tests/test_openbao_policies.py`가 잡는다. 공용 읽기 지점의 lookup이 대신 읽는 문서(호스트 묶음의 관리 계정 공개키 `inventory/operators/<계정>` 등)는 `contracts/openbao_roles.yml`의 `family_lookup_reads`에 적는다. lookup 플러그인 소유 저장소 또는 공통 컬렉션의 계약 테스트가 코드의 `read()` 호출과 대조한다. 선언이 읽은 문서에서 채워졌는지는 소비 저장소의 공용 필터 `openbao_required_gaps`로 본다.
 
 ## 8. 관련 문서
 

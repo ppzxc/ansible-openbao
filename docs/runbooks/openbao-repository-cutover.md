@@ -1,12 +1,12 @@
 # OpenBao 거버넌스 저장소 전환 런북
 
-`infra-automation`에 남아 있는 OpenBao 저장소 거버넌스와 정기 점검을 `ppzxc/ansible-openbao`로 전환하는 운영 절차다. 이 문서는 자동화된 코드 변경이 아니라 사람이 확인하고 수행하는 단계만 적는다. 공개 저장소이므로 실제 시각·호스트 이름·계정·주소·점검 결과·카나리 값은 이 문서에 쓰지 않는다.
+`infra-automation`에 남아 있는 OpenBao 저장소 거버넌스와 정기 점검을 `ppzxc/ansible-openbao`로 전환하는 운영 절차다. 이 문서는 자동화된 코드 변경이 아니라 사람이 확인하고 실행하는 단계만 적는다. 공개 저장소이므로 실제 시각·호스트 이름·계정·주소·점검 결과·카나리 값은 이 문서에 쓰지 않는다.
 
 ## 1. 전제
 
 - `ppzxc/ansible-openbao`의 코드·테스트·문서·품질 게이트가 `main`에 있다.
 - 기준 원본은 `schemas/openbao/`와 `openbao/`이며, 도구는 `scripts/`에 있다.
-- `infra-automation`은 전환 중 동작을 바꾸지 않는다. 새 저장소를 먼저 검증한 뒤에 원본을 삭제한다.
+- `infra-automation`은 전환 중 동작을 바꾸지 않는다. 새 저장소를 먼저 확인한 뒤에 원본을 삭제한다.
 - 정기 점검 진입점은 `scripts/run-periodic-check.sh`, Environment는 `periodic_check`(`VAULT_ADDR`, `VAULT_NAMESPACE`, `VAULT_ROLE_ID`, `VAULT_SECRET_ID`만)다.
 
 ## 2. Semaphore 템플릿 전환
@@ -31,9 +31,9 @@
 
 ## 5. `infra-automation` 원본 삭제
 
-병행 대조와 모든 소비 저장소 전환이 끝난 뒤에만 수행한다. 삭제 전에 raft 스냅샷과 되돌릴 PR 좌표를 비공개 노트에 남긴다.
+병행 대조와 모든 소비 저장소 전환이 끝난 뒤에만 실행한다. 삭제 전에 raft 스냅샷과 되돌릴 PR 좌표를 비공개 노트에 남긴다.
 
-1. 대상을 확인한다: `scripts/openbao_*.py`, `scripts/run-periodic-check.sh`, `openbao/`, `schemas/openbao/`, 관련 테스트(`tests/test_openbao_*.py`, `tests/test_periodic_check_template.py`, `tests/test_bao_http_no_redirect.py`, `tests/openbao_fake.py`), 관련 문서·런북, 폐기되는 OpenBao 공통 정의의 중복 사본.
+1. 대상을 확인한다: `scripts/openbao_*.py`, `scripts/run-periodic-check.sh`, `openbao/`, `schemas/openbao/`, 관련 테스트(`tests/test_openbao_*.py`, `tests/test_periodic_check_template.py`, `tests/test_bao_http_no_redirect.py`, `tests/openbao_fake.py`), 관련 문서·런북, 폐기할 OpenBao 공통 정의의 중복 사본.
 2. `scripts/openbao_migrate.py`와 `tests/test_openbao_migrate.py`는 옛 저장 구조(`infra/prod/host`) 삭제가 끝난 시점에 함께 삭제한다. 일회용 도구이며 이 저장소에서도 유지할 필요가 없으면 같은 시점에 삭제한다.
 3. `infra-automation`의 README·ADR-0018·CONTEXT.md·docs/INDEX.md에서 OpenBao 거버넌스 기준이 `ppzxc/ansible-openbao`로 옮겨졌음을 갱신한다.
 4. `_openbao_reader.py`·`openbao_connection.py` 등 소비 저장소/공통 컬렉션이 소유하는 코드는 삭제 대상에 넣지 않는다.
