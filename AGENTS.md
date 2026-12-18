@@ -1,6 +1,6 @@
 # AGENTS.md
 
-OpenBao 저장소 거버넌스·도구·정기 점검 저장소. 먼저 [GLOSSARY.md](GLOSSARY.md), [CONTEXT.md](CONTEXT.md), `docs/adr/`를 읽는다. 구조와 도구 사용법은 [README.md](README.md), 문서 색인은 [docs/INDEX.md](docs/INDEX.md)에 있다.
+OpenBao 저장소 거버넌스·도구·정기 점검 저장소. 먼저 [GLOSSARY.md](GLOSSARY.md)와 `docs/adr/`를 읽는다. 구조와 도구 사용법은 [README.md](README.md), 문서 색인은 [docs/INDEX.md](docs/INDEX.md)에 있다.
 
 ## 규칙
 

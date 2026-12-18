@@ -1,6 +1,6 @@
 # OpenBao 구조와 읽기 지점
 
-이 문서는 이 저장소가 소유한 OpenBao 저장소 거버넌스 기준과 소비 저장소 자동화의 관계를 설명한다. 어디에 무엇을 저장하는지, 코드가 어떻게 읽는지, 누가 무엇을 읽을 수 있는지, 없으면 어떻게 실패하는지 다룬다. 결정과 기각한 대안은 [ADR-0014](adr/0014-openbao-storage-structure-and-access-policy.md), 용어는 [CONTEXT.md](../CONTEXT.md)(Asset·Endpoint·Credential·Automation Identity·Service·Operator)를 따른다. 소비 저장소의 역할 코드·플레이북·lookup 플러그인은 각 저장소 또는 공통 컬렉션 소유이며 이 저장소는 스키마·정책·계약만 소유한다.
+이 문서는 이 저장소가 소유한 OpenBao 저장소 거버넌스 기준과 소비 저장소 자동화의 관계를 설명한다. 어디에 무엇을 저장하는지, 코드가 어떻게 읽는지, 누가 무엇을 읽을 수 있는지, 없으면 어떻게 실패하는지 다룬다. 결정과 기각한 대안은 [ADR-0014](adr/0014-openbao-storage-structure-and-access-policy.md), OpenBao 문서 용어는 `schemas/openbao/` 스키마 설명과 [GLOSSARY.md](../GLOSSARY.md)를 따른다. 소비 저장소의 역할 코드·플레이북·lookup 플러그인은 각 저장소 또는 공통 컬렉션 소유이며 이 저장소는 스키마·정책·계약만 소유한다.
 
 문서 키의 정의는 이 문서에 복사하지 않는다. 원본은 `schemas/openbao/`의 스키마(키 설명은 각 스키마의 `description`)와 경로 패턴 대응표 `schemas/openbao/index.yml`이다. 누가 어느 경로를 읽는지의 원본은 `openbao/policies/*.hcl`과 `openbao/roles.yml`이다.
 
