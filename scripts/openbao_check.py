@@ -4,7 +4,7 @@ OpenBao 전체를 읽어 다음을 대조한다. 위반은 `Violation(문서 경
   1. 모든 문서를 스키마와 대조, 문서 사이 참조 검사(`openbao_validation.validate_store`)
   2. Semaphore 인벤토리와 Asset 목록 대조
        인벤토리에만 있음 -> 실패 `inventory_missing_asset`
-       Asset 문서에만 있음 -> 경고(로그만) `orphan_asset`, 수정 없이 30일 넘으면 실패 `orphan_asset_stale`
+       Asset 문서에만 있음 -> 경고(로그만) `orphan_asset`. 기준은 OpenBao라 인벤토리에 없는 Asset은 정상이다
   3. AppRole secret_id 만료 30일 전 -> 실패 `secret_id_expiring`
   4. 선언 코드(openbao/)에 없는 정책·role·마운트 -> 실패 `not_in_code`
 실패하면 `secrets/services/alert/notify` URL로 요약(문서 경로·규칙 이름)을 보낸다.
@@ -30,7 +30,6 @@ from openbao_code import DEFAULT_CODE_DIR, load_code  # noqa: E402
 
 MOUNTS = ("inventory", "secrets")
 EXPIRY_WARN = timedelta(days=30)
-ORPHAN_LIMIT = timedelta(days=30)
 # secret_id를 일부러 짧게(1일·24시간) 쓰는 role은 만료 임박이 정상이라 대상이 아니다(applier: 적용 때마다 발급, agent_session).
 SHORT_LIVED_ROLES = frozenset({"applier", "agent_session"})
 BUILTIN_POLICIES = frozenset({"default", "root"})
@@ -222,19 +221,12 @@ def fetch_semaphore_hosts(base_url, token):
     return {h for h in hosts if not re.search(r"[\[\]*?]", h)}  # `ns[01:05]` 같은 패턴은 Asset 이름이 아니라 건너뛴다
 
 
-def compare_inventory(asset_docs, semaphore_hosts, updated_times, now):
+def compare_inventory(asset_docs, semaphore_hosts):
     """([실패 Violation], [경고 Violation]). asset_docs: `inventory/assets/<이름>` 문서 경로 집합."""
-    failures, warnings = [], []
     assets = {d.rsplit("/", 1)[1]: d for d in asset_docs}
-    for name in sorted(semaphore_hosts - set(assets)):
-        failures.append(Violation("inventory/assets/" + name, "#", "inventory_missing_asset"))
-    for name in sorted(set(assets) - semaphore_hosts):
-        warnings.append(Violation(assets[name], "#", "orphan_asset"))
-        updated = _parse_time(updated_times.get(assets[name]))
-        if updated is None:  # 시각을 못 읽은 것은 30일 넘음과 다르다. 이름을 달리해 알린다
-            failures.append(Violation(assets[name], "#", "orphan_metadata_unreadable"))
-        elif now - updated > ORPHAN_LIMIT:
-            failures.append(Violation(assets[name], "#", "orphan_asset_stale"))
+    failures = [Violation("inventory/assets/" + name, "#", "inventory_missing_asset")
+                for name in sorted(semaphore_hosts - set(assets))]
+    warnings = [Violation(assets[name], "#", "orphan_asset") for name in sorted(set(assets) - semaphore_hosts)]
     return failures, warnings
 
 
@@ -387,7 +379,7 @@ def run_check(environ, code_dir=DEFAULT_CODE_DIR, schema_dir=ov.DEFAULT_SCHEMA_D
     unread = {v.doc for v in failures if v.rule == "read_failed"}
     if any(v.rule == "list_failed" for v in failures):  # 목록이 불완전하면 호스트 대조가 가짜 위반을 쏟는다(list_failed로 보고했다)
         unread.add("*")
-    failures.extend(_guard("inventory", lambda: _inventory_checks(client, store, listed, unread, now, warnings)))
+    failures.extend(_guard("inventory", lambda: _inventory_checks(store, listed, unread, warnings)))
     try:
         roles = role_names(client)
     except BaoError:
@@ -416,7 +408,7 @@ def _guard(name, fn):
         return [Violation(name, "#", "check_internal_error")]
 
 
-def _inventory_checks(client, store, listed, unread, now, warnings):
+def _inventory_checks(store, listed, unread, warnings):
     if unread & {"*", "inventory/services/semaphore", "secrets/services/semaphore/inventory_read"}:
         return []  # read_failed로 이미 보고했다
     sem_url = (store.get("inventory/services/semaphore") or {}).get("url")
@@ -428,14 +420,7 @@ def _inventory_checks(client, store, listed, unread, now, warnings):
     except BaoError:
         return [Violation("inventory/services/semaphore", "#", "semaphore_unreachable")]
     assets = {d for d in listed if len(d.split("/")) == 3 and d.startswith("inventory/assets/")}
-    updated = {}
-    for doc in assets:
-        if doc.rsplit("/", 1)[1] not in hosts:  # 고아 판정에만 수정 시각이 필요하다
-            try:
-                updated[doc] = client.request("GET", "inventory/metadata/" + doc[len("inventory/"):])["data"]["updated_time"]
-            except (BaoError, KeyError, TypeError):
-                pass
-    failures, found = compare_inventory(assets, hosts, updated, now)
+    failures, found = compare_inventory(assets, hosts)
     warnings.extend(found)
     return failures
 
