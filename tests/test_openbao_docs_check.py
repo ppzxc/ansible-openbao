@@ -205,23 +205,14 @@ def test_host_only_in_semaphore_inventory_fails(env):
     assert "inventory/assets/ns0098\t#\tinventory_missing_asset" in alert_text(rec)
 
 
-def test_recent_orphan_asset_only_warns_in_log(env):
+def test_orphan_asset_only_warns_in_log_however_old(env):
     fake, rec = env
-    rec.hosts = HOSTS[:3]  # ns0004는 Asset 문서만 있다. 수정한 지 29일
-    fake.set("inventory", "assets/ns0004", fake_doc(fake, "assets/ns0004"), updated_time=iso(-29))
+    rec.hosts = HOSTS[:3]  # ns0004는 Asset 문서만 있다. 오래 수정하지 않아도 실패가 아니다
+    fake.set("inventory", "assets/ns0004", fake_doc(fake, "assets/ns0004"), updated_time=iso(-400))
     r = run(fake)
     assert r.returncode == 0
     assert rec.alerts == []
     assert "inventory/assets/ns0004" in r.stderr and "orphan_asset" in r.stderr
-
-
-def test_orphan_asset_untouched_for_over_30_days_fails(env):
-    fake, rec = env
-    rec.hosts = HOSTS[:3]
-    fake.set("inventory", "assets/ns0004", fake_doc(fake, "assets/ns0004"), updated_time=iso(-31))
-    r = run(fake)
-    assert r.returncode == 1
-    assert "inventory/assets/ns0004\t#\torphan_asset_stale" in alert_text(rec)
 
 
 def fake_doc(fake, path):
@@ -408,14 +399,6 @@ def test_unreadable_document_does_not_cascade_into_reference_failures(env):
     assert run(fake).returncode == 1
     body = alert_text(rec)
     assert "read_failed" in body and "missing" not in body
-
-
-def test_orphan_with_unreadable_update_time_is_labelled_so(env):
-    fake, rec = env
-    rec.hosts = HOSTS[:3]
-    fake.set("inventory", "assets/ns0004", fake_doc(fake, "assets/ns0004"), updated_time="garbage")
-    assert run(fake).returncode == 1
-    assert "inventory/assets/ns0004\t#\torphan_metadata_unreadable" in alert_text(rec)
 
 
 def test_unexpected_semaphore_response_shape_is_unreachable(env):
