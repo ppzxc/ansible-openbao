@@ -53,7 +53,7 @@ families:
     policies: [inventory-base, connect, asset-agents, openobserve-ingest, alert-notify]
     token_max_ttl: 7200
   backup_maintenance:
-    policies: [inventory-base, asset-agents, rustfs-maintenance, openobserve-ingest]
+    policies: [inventory-base, asset-agents, rustfs-maintenance, openobserve-ingest, host-agents-roster]
     token_max_ttl: 7200
   openobserve_config:
     policies:
